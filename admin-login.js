@@ -1,4 +1,18 @@
-// Submit the admin login form to the Cloudflare Worker API.
+// Add simple User and Admin login tabs above the shared login form.
+const loginHeading = document.querySelector(".admin-login-card h1");
+const loginDescription = document.querySelector(".admin-login-card h1 + p");
+const loginTabs = document.createElement("div");
+loginTabs.className = "login-tabs";
+loginTabs.innerHTML = '<button type="button" class="login-tab active">User Login</button><button type="button" class="login-tab">Admin Login</button>';
+loginHeading.after(loginTabs);
+loginTabs.querySelectorAll(".login-tab").forEach((tab, index) => tab.addEventListener("click", () => {
+  loginTabs.querySelectorAll(".login-tab").forEach(item => item.classList.remove("active"));
+  tab.classList.add("active");
+  loginHeading.textContent = index === 0 ? "User Login" : "Admin Login";
+  loginDescription.textContent = index === 0 ? "Log in to view your bookings and send requests." : "Log in to manage products and prices.";
+}));
+
+// Submit the shared login form to the Cloudflare Worker API.
 document.getElementById("loginForm").addEventListener("submit", async event => {
   event.preventDefault();
   const error = document.getElementById("error");
