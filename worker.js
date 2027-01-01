@@ -144,6 +144,31 @@ export default {
       for (const item of items) await env.DB.prepare("INSERT INTO request_items (id, request_id, product_id, product_name, quantity, customer_price, owner_price, days) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(crypto.randomUUID(), requestId, String(item.productId), String(item.productName), Math.max(1, Number(item.quantity) || 1), Number(item.price) || 0, Number(item.price) || 0, days).run();
       return json({ success: true, requestId }, 201);
     }
+    if (url.pathname === "/api/requests" && request.method === "GET") {
+      const userId = await customerId(request, env);
+      if (userId) {
+        const rows = await env.DB.prepare("SELECT r.id, r.status, r.original_total AS originalTotal, r.discount_amount AS discountAmount, r.final_total AS finalTotal, r.owner_note AS ownerNote, r.created_at AS createdAt, ri.product_name AS productName, ri.quantity, ri.customer_price AS customerPrice, ri.owner_price AS ownerPrice, ri.days FROM requests r JOIN request_items ri ON ri.request_id=r.id WHERE r.user_id=? ORDER BY r.created_at DESC").bind(userId).all();
+        return json({ requests: rows.results || [] });
+      }
+      if (await isAdmin(request, env)) {
+        const rows = await env.DB.prepare("SELECT r.id, r.status, r.original_total AS originalTotal, r.discount_amount AS discountAmount, r.final_total AS finalTotal, r.owner_note AS ownerNote, r.created_at AS createdAt, u.email, u.mobile, ri.product_name AS productName, ri.quantity, ri.customer_price AS customerPrice, ri.owner_price AS ownerPrice, ri.days FROM requests r JOIN users u ON u.id=r.user_id JOIN request_items ri ON ri.request_id=r.id ORDER BY r.created_at DESC").all();
+        return json({ requests: rows.results || [] });
+      }
+      return json({ error: "Login required" }, 401);
+    }
+    const requestMatch = url.pathname.match(/^\/api\/requests\/([^/]+)$/);
+    if (requestMatch && request.method === "PATCH" && await isAdmin(request, env)) {
+      const id = requestMatch[1];
+      const body = await request.json().catch(() => ({}));
+      const status = ["pending", "accepted", "rejected", "quotation_ready"].includes(body.status) ? body.status : "pending";
+      const discount = Math.max(0, Number(body.discountAmount) || 0);
+      const items = Array.isArray(body.items) ? body.items : [];
+      for (const item of items) await env.DB.prepare("UPDATE request_items SET owner_price=? WHERE id=? AND request_id=?").bind(Math.max(0, Number(item.ownerPrice) || 0), String(item.id), id).run();
+      const totalRow = await env.DB.prepare("SELECT COALESCE(SUM(owner_price * quantity * days),0) AS total FROM request_items WHERE request_id=?").bind(id).first();
+      const finalTotal = Math.max(0, Number(totalRow.total) - discount);
+      await env.DB.prepare("UPDATE requests SET status=?, discount_amount=?, final_total=?, owner_note=?, updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(status, discount, finalTotal, String(body.ownerNote || ""), id).run();
+      return json({ success: true, finalTotal });
+    }
     if (url.pathname === "/api/account" && request.method === "DELETE") {
       const userId = await customerId(request, env);
       if (!userId) return json({ error: "Customer login required" }, 401);
