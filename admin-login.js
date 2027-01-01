@@ -1,15 +1,15 @@
-// Add simple User and Admin login tabs above the shared login form.
-const loginHeading = document.querySelector(".admin-login-card h1");
-const loginDescription = document.querySelector(".admin-login-card h1 + p");
-const loginTabs = document.createElement("div");
-loginTabs.className = "login-tabs";
-loginTabs.innerHTML = '<button type="button" class="login-tab active">User Login</button><button type="button" class="login-tab">Admin Login</button>';
-loginHeading.after(loginTabs);
-loginTabs.querySelectorAll(".login-tab").forEach((tab, index) => tab.addEventListener("click", () => {
-  loginTabs.querySelectorAll(".login-tab").forEach(item => item.classList.remove("active"));
+// Apply the tab layout even when an older stylesheet is cached.
+const loginTabStyle = document.createElement("style");
+loginTabStyle.textContent = ".login-tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid rgba(23,32,51,.18);margin:20px 0 24px}.login-tab{border:0;background:transparent;color:#435064;padding:13px 10px;cursor:pointer;font:inherit;font-weight:700}.login-tab.active{color:#c7834b;border-bottom:3px solid #c7834b}";
+document.head.appendChild(loginTabStyle);
+
+// Update the visible title when the visitor chooses User or Admin login.
+document.querySelectorAll("[data-login-type]").forEach(tab => tab.addEventListener("click", () => {
+  document.querySelectorAll("[data-login-type]").forEach(item => item.classList.remove("active"));
   tab.classList.add("active");
-  loginHeading.textContent = index === 0 ? "User Login" : "Admin Login";
-  loginDescription.textContent = index === 0 ? "Log in to view your bookings and send requests." : "Log in to manage products and prices.";
+  const isAdmin = tab.dataset.loginType === "admin";
+  document.getElementById("loginTitle").textContent = isAdmin ? "Admin Login" : "User Login";
+  document.getElementById("loginDescription").textContent = isAdmin ? "Log in to manage products and prices." : "Log in to view your bookings and send requests.";
 }));
 
 // Submit the shared login form to the Cloudflare Worker API.
@@ -28,4 +28,3 @@ document.getElementById("loginForm").addEventListener("submit", async event => {
     error.textContent = "The login service is not available yet";
   }
 });
-
