@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Login | SVSP Events</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container navigation">
+            <a class="logo" href="index.html"><span>✦</span> SVSP Events</a>
+            <a class="nav-button" href="index.html">Back to website</a>
+        </div>
+    </header>
+
+    <main class="login-page">
+        <div class="admin-login-card user-login-card">
+            <p class="eyebrow">Customer access</p>
+            <h1>Sign in with email</h1>
+            <p>Enter your email address to receive a one-time 6-digit login code.</p>
+
+            <form id="emailForm">
+                <label>Email address
+                    <input id="userEmail" type="email" required autocomplete="email" placeholder="you@example.com">
+                </label>
+                <button id="sendCodeButton" class="button button-dark full-width" type="submit">Send login code</button>
+            </form>
+
+            <form id="codeForm" class="hidden">
+                <p class="otp-note">We sent a 6-digit code to <strong id="sentToEmail"></strong>. It expires in <span id="codeExpiryMinutes">5</span> minutes.</p>
+                <label>6-digit verification code
+                    <input id="otpCode" type="text" inputmode="numeric" pattern="\d{6}" maxlength="6" required autocomplete="one-time-code" placeholder="000000" class="otp-input">
+                </label>
+                <button id="verifyCodeButton" class="button button-dark full-width" type="submit">Verify and sign in</button>
+                <div class="otp-actions">
+                    <button id="resendCodeButton" type="button" class="text-button" disabled>Resend code</button>
+                    <button id="changeEmailButton" type="button" class="text-button">Use a different email</button>
+                </div>
+            </form>
+
+            <div id="signedInPanel" class="signed-in-panel hidden">
+                <p class="signed-in-badge">Signed in</p>
+                <p>You are logged in as <strong id="signedInEmail"></strong>.</p>
+                <div class="signed-in-actions">
+                    <a class="button button-dark full-width" href="index.html">Continue to SVSP Events</a>
+                    <button id="logoutButton" type="button" class="small-action full-width">Sign out</button>
+                </div>
+            </div>
+
+            <p id="loginStatus" class="login-status" role="status" aria-live="polite"></p>
+            <p id="loginError" class="login-error" role="alert"></p>
+            <p class="tiny-note">No password needed. Codes are single-use and expire quickly.</p>
+        </div>
+    </main>
+
+    <script src="user-login.js"></script>
+</body>
+</html>
