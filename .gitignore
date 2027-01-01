@@ -28,3 +28,11 @@ data/
 *.temp
 tmp/
 temp/
+
+# Local databases and private keys
+*.db
+*.sqlite
+*.sqlite3
+*.pem
+*.key
+uploads/
