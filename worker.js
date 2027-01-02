@@ -157,6 +157,7 @@ export default {
       return json({ error: "Login required" }, 401);
     }
     const requestMatch = url.pathname.match(/^\/api\/requests\/([^/]+)$/);
+    if (requestMatch && request.method === "DELETE" && await isAdmin(request, env)) { await env.DB.prepare("DELETE FROM request_items WHERE request_id=?").bind(requestMatch[1]).run(); await env.DB.prepare("DELETE FROM requests WHERE id=?").bind(requestMatch[1]).run(); return json({ success: true }); }
     if (requestMatch && request.method === "PATCH" && await isAdmin(request, env)) {
       const id = requestMatch[1];
       const body = await request.json().catch(() => ({}));
