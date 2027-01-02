@@ -124,7 +124,7 @@ export default {
     if (url.pathname === "/api/logout" && request.method === "POST") { const headers = new Headers(); headers.append("Set-Cookie", "svsp_admin=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0"); headers.append("Set-Cookie", "svsp_user=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0"); return new Response(null, { status: 204, headers }); }
     if (url.pathname === "/api/me" && request.method === "GET") {
       if (await isAdmin(request, env)) return json({ authenticated: true, role: "owner" });
-      if (await isCustomer(request, env)) return json({ authenticated: true, role: "customer" });
+      if (await isCustomer(request, env)) { const user = await env.DB.prepare("SELECT email, mobile FROM users WHERE id=?").bind(await customerId(request, env)).first(); return json({ authenticated: true, role: "customer", email: user?.email || "", mobile: user?.mobile || "" }); }
       return json({ authenticated: false, role: null });
     }
     if (url.pathname === "/api/products" && request.method === "GET") {
